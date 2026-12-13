@@ -1,0 +1,29 @@
+# Render Blueprint (free plan). Database: use a free Neon PostgreSQL and set DB_* in the dashboard.
+# After the first deploy, set PUBLIC_URL and API_URL to the service URL (e.g. https://job-application-tracker.onrender.com).
+services:
+  - type: web
+    name: job-application-tracker
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PUBLIC_URL
+        sync: false
+      - key: API_URL
+        sync: false
+      - key: DEMO_DATA_ENABLED
+        value: "true"
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC"

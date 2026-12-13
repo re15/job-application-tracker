@@ -1,0 +1,41 @@
+# Runs PostgreSQL + the app (API and bundled frontend): docker compose up --build
+# then open http://localhost:8093
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: job_tracker
+      POSTGRES_USER: jobs
+      POSTGRES_PASSWORD: jobs
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobs -d job_tracker"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/job_tracker
+      DB_USERNAME: jobs
+      DB_PASSWORD: jobs
+      JWT_SECRET: ${JWT_SECRET:-docker-compose-local-secret-change-me-0123456789}
+      DEMO_DATA_ENABLED: "true"
+      # The UI is served by the same container, so both URLs are the app itself.
+      PUBLIC_URL: http://localhost:8093
+      API_URL: http://localhost:8093
+      # Optional: Google Calendar sync and reminder emails (see README)
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    ports:
+      - "8093:8093"
+
+volumes:
+  pgdata:

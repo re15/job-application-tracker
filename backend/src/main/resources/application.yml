@@ -1,0 +1,75 @@
+spring:
+  application:
+    name: job-application-tracker
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/job_tracker}
+    username: ${DB_USERNAME:travel}
+    password: ${DB_PASSWORD:travel}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  # Reminder emails are optional: they switch on when MAIL_HOST is set (e.g. Gmail SMTP with an app password).
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+server:
+  port: ${PORT:8093}
+  error:
+    include-message: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  health:
+    mail:
+      enabled: false
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:local-dev-secret-change-me-please-0123456789}
+    expiry-minutes: ${JWT_EXPIRY_MINUTES:1440}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5176}
+  demo:
+    enabled: ${DEMO_DATA_ENABLED:true}
+  # Emails listed here get the ADMIN role (comma separated).
+  admin-emails: ${ADMIN_EMAILS:}
+  # Public base URL of the app, used for the calendar feed link and OAuth redirects.
+  public-url: ${PUBLIC_URL:http://localhost:5176}
+  # Public base URL of this API (for the subscribable calendar feed link).
+  api-url: ${API_URL:http://localhost:8093}
+  reminders:
+    scheduler-enabled: ${REMINDER_SCHEDULER_ENABLED:true}
+    interval-ms: 60000
+    from-address: ${REMINDER_FROM_ADDRESS:reminders@jobtracker.local}
+  google:
+    # Optional Google Calendar sync. Create a free OAuth client at console.cloud.google.com.
+    client-id: ${GOOGLE_CLIENT_ID:}
+    client-secret: ${GOOGLE_CLIENT_SECRET:}
+    redirect-uri: ${GOOGLE_REDIRECT_URI:${app.api-url}/api/integrations/google/callback}
+    auth-url: https://accounts.google.com/o/oauth2/v2/auth
+    token-url: ${GOOGLE_TOKEN_URL:https://oauth2.googleapis.com/token}
+    api-url: ${GOOGLE_API_URL:https://www.googleapis.com}
+    userinfo-url: ${GOOGLE_USERINFO_URL:https://openidconnect.googleapis.com/v1/userinfo}
+    revoke-url: ${GOOGLE_REVOKE_URL:https://oauth2.googleapis.com/revoke}
+  # 32-byte base64 key for encrypting stored OAuth tokens (AES-GCM). If empty, derived from JWT_SECRET.
+  token-encryption-key: ${TOKEN_ENCRYPTION_KEY:}
+
+logging:
+  level:
+    com.jobtracker: INFO
